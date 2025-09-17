@@ -1,1 +1,248 @@
-...existing code...
+{
+  "name": "Instagram Lead Finder",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Instagram Lead Scrapper ",
+        "formDescription": "Convert the instagram Lead directly into your Airtable via Apify ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Who are you looking for ?"
+            },
+            {
+              "fieldLabel": "Location "
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        -96
+      ],
+      "id": "50079c9c-2d4e-42d5-aba4-c9eaed543e45",
+      "name": "On form submission",
+      "webhookId": "a1e03a33-78ac-40d9-af8a-0f61b6ac0c23"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+  "url": "https://api.apify.com/v2/acts/apify~google-search-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"focusOnPaidAds\": false,\n    \"forceExactMatch\": false,\n    \"includeIcons\": false,\n    \"includeUnfilteredResults\": false,\n    \"maxPagesPerQuery\": 1,\n    \"maximumLeadsEnrichmentRecords\": 0,\n    \"mobileResults\": false,\n    \"queries\": \"site:instagram.com + {{ $json['Who are you looking for ?'] }} {{ $json['Location '] }}\",\n    \"resultsPerPage\": 100,\n    \"saveHtml\": false,\n    \"saveHtmlToKeyValueStore\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        -96
+      ],
+      "id": "53856bf6-d7ec-454c-9c89-22f5fe85a685",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        -96
+      ],
+      "id": "a1953008-2cee-42d2-9bcd-5031bc62a75d",
+      "name": "Wait",
+      "webhookId": "bb4981b4-29af-48aa-b750-4cbcb83e614f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Function node\n// Input: The full SERP JSON array you shared\n// Output: One item per influencer with structured fields\n\n// Take the first input item (n8n passes data in items[])\nconst input = items[0].json;\n\n// Safety check\nif (!input.organicResults) {\n  return [{ json: { error: \"No organicResults found\" } }];\n}\n\n// Map each organic result into a cleaner format\nconst influencers = input.organicResults.map(r => {\n  return {\n    title: r.title || null,\n    profileUrl: r.url || null,\n    username: r.channelName || null,\n    displayedUrl: r.displayedUrl || null,\n    description: r.description || null,\n    followers: r.followersAmount || null,\n    likes: r.likes || null,\n    lastUpdated: r.lastUpdated || null,\n    reelLength: r.reelLength || null,\n    type: r.type || null,\n    position: r.position || null\n  };\n});\n\n// n8n expects an array of {json: {...}}\nreturn influencers.map(i => ({ json: i }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        -96
+      ],
+      "id": "3a143077-428c-4655-b93c-b82209a21226",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Instagram Lead Scrapper ",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
+        },
+        "table": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID/YOUR_AIRTABLE_TABLE_ID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $json.title }}",
+            "profileUrl": "={{ $json.profileUrl }}",
+            "username": "={{ $json.username }}",
+            "description": "={{ $json.description }}",
+            "followers": "={{ $json.followers }}",
+            "likes": "={{ $json.likes }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "profileUrl",
+              "displayName": "profileUrl",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "followers",
+              "displayName": "followers",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "likes",
+              "displayName": "likes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        816,
+        -96
+      ],
+      "id": "3d7cada0-27d6-4052-a730-3729422e8d93",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "YOUR_AIRTABLE_TOKEN_ID",
+          "name": "YOUR_AIRTABLE_TOKEN_NAME"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b75b7e25-15aa-418b-a906-ff370240a48b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8dddfa321a3f75947b868b4ec57911800d6a0707b1ceff91fb1f8ddb795d2f53"
+  },
+  "id": "VpWRoqyGe2o7fS5o",
+  "tags": []
+}
